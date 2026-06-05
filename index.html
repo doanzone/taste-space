@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Taste Space</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --accent: #d4af37;
+            --text: #e0e0e0;
+            --text-muted: #a0a0a0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            box-sizing: border-box;
+        }
+        h1 { text-align: center; color: var(--accent); margin-top: 0; font-size: 24px; }
+        .section { margin-bottom: 25px; border-bottom: 1px solid #333; padding-bottom: 15px; }
+        .section:last-of-type { border: none; }
+        .section-title { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 15px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 14px; margin-bottom: 5px; color: var(--text-muted); }
+        input[type="text"], select {
+            width: 100%; padding: 10px; background: #2a2a2a; border: 1px solid #444; 
+            color: #fff; border-radius: 6px; box-sizing: border-box; font-size: 16px;
+        }
+        .slider-container { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        input[type="range"] { flex-grow: 1; accent-color: var(--accent); }
+        .slider-val { min-width: 30px; text-align: right; font-weight: bold; color: var(--accent); }
+        .star-rating { display: flex; gap: 10px; flex-direction: row-reverse; justify-content: flex-end; }
+        .star-rating input { display: none; }
+        .star-rating label { font-size: 30px; color: #444; cursor: pointer; transition: color 0.2s; }
+        .star-rating input:checked ~ label, .star-rating label:hover, .star-rating label:hover ~ label { color: var(--accent); }
+        .tag-container { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
+        .tag {
+            padding: 8px 12px; background: #2a2a2a; border: 1px solid #444; border-radius: 20px;
+            font-size: 14px; cursor: pointer; user-select: none; transition: all 0.2s;
+        }
+        .tag.selected { background: var(--accent); color: #000; border-color: var(--accent); font-weight: bold; }
+        button {
+            width: 100%; padding: 14px; background: var(--accent); color: #000; border: none;
+            border-radius: 6px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 10px;
+        }
+        button:active { opacity: 0.8; }
+        #status-msg { text-align: center; margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h1>The Taste Space</h1>
+    
+    <div class="form-group" style="margin-bottom: 25px;">
+        <label for="module-select">CURRENT MODULE</label>
+        <select id="module-select" disabled>
+            <option value="DIY Cigarettes">DIY Cigarettes</option>
+            <option value="Coffee">Coffee (Coming Soon...)</option>
+            <option value="Movies">Movies (Coming Soon...)</option>
+        </select>
+    </div>
+
+    <form id="taste-form">
+        <div class="section">
+            <div class="section-title">The Materials</div>
+            <div class="form-group">
+                <label for="brand">Tobacco Brand / Blend</label>
+                <input type="text" id="brand" placeholder="e.g., Daughters & Ryan Three Sails" required>
+            </div>
+            <div class="form-group">
+                <label for="cut">Tobacco Cut</label>
+                <select id="cut">
+                    <option value="Ribbon">Ribbon</option>
+                    <option value="Shag">Shag</option>
+                    <option value="Broad-cut">Broad-cut</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tube-brand">Tube Brand</label>
+                <select id="tube-brand">
+                    <option value="Premier">Premier</option>
+                    <option value="Shargio">Shargio</option>
+                    <option value="Zen">Zen</option>
+                    <option value="Beretta">Beretta</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tube-size">Tube Size</label>
+                <select id="tube-size">
+                    <option value="King">King</option>
+                    <option value="100s">100s</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">The Prep</div>
+            <div class="form-group">
+                <label id="dry-time-label">Dry Time: 0 hrs</label>
+                <div class="slider-container">
+                    <input type="range" id="dry-time" min="0" max="12" step="0.5" value="0" oninput="updateSliderLabel('dry-time-label', 'Dry Time: ' + this.value + ' hrs')">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Dampness Level</label>
+                <div class="slider-container">
+                    <span>Bone Dry</span>
+                    <input type="range" id="dampness" min="1" max="5" step="1" value="3">
+                    <span>Too Damp</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Hopper Pack Tightness</label>
+                <div class="slider-container">
+                    <span>Loose</span>
+                    <input type="range" id="hopper-pack" min="1" max="5" step="1" value="3">
+                    <span>Tight</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">The Experience</div>
+            <div class="form-group">
+                <label>Overall Rating</label>
+                <div class="star-rating">
+                    <input type="radio" id="star5" name="rating" value="5"><label for="star5">★</label>
+                    <input type="radio" id="star4" name="rating" value="4"><label for="star4">★</label>
+                    <input type="radio" id="star3" name="rating" value="3"><label for="star3">★</label>
+                    <input type="radio" id="star2" name="rating" value="2"><label for="star2">★</label>
+                    <input type="radio" id="star1" name="rating" value="1"><label for="star1">★</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Draw Smoothness</label>
+                <div class="slider-container">
+                    <span>Tight</span>
+                    <input type="range" id="draw" min="1" max="5" step="1" value="3">
+                    <span>Effortless</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Harshness / Heat</label>
+                <div class="slider-container">
+                    <span>Cool/Smooth</span>
+                    <input type="range" id="harshness" min="1" max="5" step="1" value="3">
+                    <span>Hot/Harsh</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Flavor Profiles (Tap to select)</label>
+                <div class="tag-container" id="flavor-tags">
+                    <div class="tag" onclick="toggleTag(this)">Hay</div>
+                    <div class="tag" onclick="toggleTag(this)">Woody</div>
+                    <div class="tag" onclick="toggleTag(this)">Spicy</div>
+                    <div class="tag" onclick="toggleTag(this)">Toasted</div>
+                    <div class="tag" onclick="toggleTag(this)">Leather</div>
+                    <div class="tag" onclick="toggleTag(this)">Molasses</div>
+                    <div class="tag" onclick="toggleTag(this)">Nutty</div>
+                    <div class="tag" onclick="toggleTag(this)">Sweet</div>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" onclick="submitData()">Log Entry</button>
+        <div id="status-msg"></div>
+    </form>
+</div>
+
+<script>
+    // Paste your Google Apps Script URL here
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx4yNLDmghCqr2iVxszxPSVnrggen9MN8IZPqb90ScRbfsWvWnQQPfk9KzBKaw6SG9lOw/exec";
+
+    function updateSliderLabel(id, text) {
+        document.getElementById(id).innerText = text;
+    }
+
+    function toggleTag(element) {
+        element.classList.toggle('selected');
+    }
+
+    async function submitData() {
+        const statusMsg = document.getElementById('status-msg');
+        statusMsg.style.color = "var(--accent)";
+        statusMsg.innerText = "Sending to The Taste Space...";
+
+        // Collect checked flavors
+        const selectedTags = Array.from(document.querySelectorAll('.tag.selected')).map(t => t.innerText);
+        
+        // Get star rating value
+        const ratingActive = document.querySelector('input[name="rating"]:checked');
+        const ratingVal = ratingActive ? ratingActive.value : "Not Rated";
+
+        // Build data payload matches your headers:
+        // Timestamp, Brand, Cut, Tube Brand, Tube Size, Dry Time, Dampness, Hopper Pack, Overall Rating, Draw, Harshness/Heat, Flavors
+        const payload = {
+            sheetName: "DIY Cigarettes",
+            rowData: [
+                new Date().toLocaleString(),
+                document.getElementById('brand').value,
+                document.getElementById('cut').value,
+                document.getElementById('tube-brand').value,
+                document.getElementById('tube-size').value,
+                document.getElementById('dry-time').value,
+                document.getElementById('dampness').value,
+                document.getElementById('hopper-pack').value,
+                ratingVal,
+                document.getElementById('draw').value,
+                document.getElementById('harshness').value,
+                selectedTags.join(', ')
+            ]
+        };
+
+        try {
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors', // Essential for Google Apps Script requests from local files
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            
+            statusMsg.style.color = "#4caf50";
+            statusMsg.innerText = "Logged successfully!";
+            document.getElementById('taste-form').reset();
+            // Clear flavor tags visually
+            document.querySelectorAll('.tag.selected').forEach(t => t.classList.remove('selected'));
+            updateSliderLabel('dry-time-label', 'Dry Time: 0 hrs');
+        } catch (error) {
+            statusMsg.style.color = "#f44336";
+            statusMsg.innerText = "Error logging data. Try again.";
+            console.error(error);
+        }
+    }
+</script>
+</body>
+</html>
